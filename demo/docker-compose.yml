@@ -1,0 +1,42 @@
+# -----------------------------------------------------------------------------
+# Elite Construções: aplicação + banco MySQL
+#
+#   docker compose up -d          # sobe a última versão publicada (GHCR)
+#   APP_IMAGE=ghcr.io/paulooassis/trabalho-interdisciplinar-2:1.0.0 docker compose up -d
+#
+# Acesse http://localhost:8080 (o front-end chama a API em localhost:8080,
+# por isso a porta publicada deve ser 8080).
+# -----------------------------------------------------------------------------
+name: elite-construcoes
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: banco_elite_construcoes
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-12345}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    restart: unless-stopped
+
+  app:
+    image: ${APP_IMAGE:-ghcr.io/paulooassis/trabalho-interdisciplinar-2:latest}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/banco_elite_construcoes?createDatabaseIfNotExist=true&useTimezone=true&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-12345}
+      JWT_SECRET: ${JWT_SECRET:-troque-este-segredo-em-producao}
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  db-data:

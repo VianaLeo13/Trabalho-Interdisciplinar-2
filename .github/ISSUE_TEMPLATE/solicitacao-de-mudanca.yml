@@ -1,0 +1,46 @@
+name: Solicitação de Mudança (CR)
+description: Propor uma nova funcionalidade ou alteração em um item de configuração. Será avaliada pelo CCB.
+title: "[CR] "
+labels: ["solicitacao-de-mudanca", "aguardando-ccb"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Preencha os campos abaixo. A solicitação será analisada na próxima reunião do
+        Comitê de Controle de Mudanças (CCB), conforme o Plano de Gerenciamento de Configuração (seção 3.2).
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição da mudança
+      description: O que deve mudar e por quê?
+    validations:
+      required: true
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      options:
+        - Nova funcionalidade
+        - Melhoria
+        - Correção de defeito
+        - Mudança de infraestrutura / pipeline
+        - Documentação
+    validations:
+      required: true
+  - type: dropdown
+    id: prioridade
+    attributes:
+      label: Prioridade
+      options: [Alta, Média, Baixa]
+    validations:
+      required: true
+  - type: textarea
+    id: itens
+    attributes:
+      label: Itens de configuração afetados
+      description: Classes, páginas, scripts, documentos, pipeline...
+  - type: textarea
+    id: impacto
+    attributes:
+      label: Análise de impacto (preenchida pelo CCB)
+      description: Esforço estimado, riscos, testes que precisam ser criados/alterados.
