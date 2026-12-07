@@ -4,9 +4,23 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 versionamento [SemVer](https://semver.org/lang/pt-BR/). As entradas de cada build
 publicado ficam também nas notas do GitHub Release correspondente.
 
-## [1.0.0] — 2026-12
+Quem abre o pull request registra a mudança na seção *Não lançado*. Ao fechar uma
+linha de base de marco, o Analista de Configuração move essas entradas para a nova
+versão (Plano de GC, seção 3.2.1).
 
-Primeira linha de base sob Gerência de Configuração.
+## [Não lançado]
+
+### Alterado
+- CR-007 (#9): as páginas `dadosCliente`, `dadosFornecedor`, `viewService` e `visualizar`
+  passaram do Bootstrap 5.3.0-alpha1 para o 5.3.3, com verificação de integridade (SRI),
+  como as demais páginas.
+- CR-006 (#8): documentação de GC alinhada com o que foi implantado: Plano de GC versão 1.1
+  e slides da apresentação versionados em `docs/gcs/`; `CONTRIBUTING.md`, modelos de
+  issue e `README.md` revisados; `.env` incluído no `.gitignore`.
+
+## [1.0.0] - 2026-12-06
+
+Primeira linha de base sob Gerência de Configuração (LB-1, release `v1.0.0-b2`).
 
 ### Adicionado
 - CR-004: pipeline de implantação no GitHub Actions (`.github/workflows/pipeline.yml`) com
@@ -16,7 +30,6 @@ Primeira linha de base sob Gerência de Configuração.
 - `Dockerfile`, `docker-compose.yml` (app + MySQL) e `scripts/deploy.sh`.
 - Endpoints `/actuator/health` e `/actuator/info` (versão implantada).
 - Templates de Solicitação de Mudança, Relato de Defeito e Pull Request.
-- Plano de Gerenciamento de Configuração em `docs/gcs/`.
 
 ### Alterado
 - `pom.xml`: identificação do artefato (`br.pucminas.elite:elite-construcoes:1.0.0`),
@@ -25,14 +38,20 @@ Primeira linha de base sob Gerência de Configuração.
   `DB_PASSWORD`, `JWT_SECRET`), sem senhas fixas obrigatórias.
 - CR-002: o front-end passa a ser empacotado no jar e servido pelo Spring Boot
   (`http://localhost:8080` abre a página inicial).
-- CR-005: imagens do front redimensionadas para 1920 px (108 MB → 6 MB); as fotos
+- CR-005: imagens do front redimensionadas para 1920 px (108 MB para 6 MB); as fotos
   em PNG viraram JPG e os CSS foram atualizados. Reduz o tamanho do jar e da imagem Docker.
 - `mvnw` versionado com permissão de execução.
 
 ### Corrigido
 - CR-001: colunas `senha` e `senha_fornecedor` com 50 caracteres não comportavam o
   hash BCrypt (60); o cadastro falhava em banco novo. Aumentadas para 255.
+- D-001: login com senha errada entrava em recursão infinita (`StackOverflowError`),
+  porque o `AuthenticationManager` tinha ele mesmo como gerenciador pai. Corrigido no
+  `SecurityConfig`. Encontrado pelos testes de integração.
 - Página `/error` liberada na segurança para que erros retornem o status HTTP correto.
 
 ### Removido
 - Dependência não utilizada do driver SQL Server.
+
+[Não lançado]: https://github.com/Paulooassis/Trabalho-Interdisciplinar-2/compare/v1.0.0-b2...main
+[1.0.0]: https://github.com/Paulooassis/Trabalho-Interdisciplinar-2/releases/tag/v1.0.0-b2

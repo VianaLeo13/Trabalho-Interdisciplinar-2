@@ -1,35 +1,29 @@
-# Elite construções
+# Elite Construções
 
 [![Pipeline de Implantação](https://github.com/Paulooassis/Trabalho-Interdisciplinar-2/actions/workflows/pipeline.yml/badge.svg?branch=main)](https://github.com/Paulooassis/Trabalho-Interdisciplinar-2/actions/workflows/pipeline.yml)
 
-Nós da Elite contruções, temos como objetivo facilitar os processos envolvidos na gestão de uma obra, com o foco de otimizar serviços e facilitar a comunição entre contrutura e cliente
+Nós da Elite Construções temos como objetivo facilitar os processos envolvidos na gestão de uma obra, com o foco de otimizar serviços e facilitar a comunicação entre construtora e cliente.
 
-## Integrantes
+## Origem do sistema: Trabalho Interdisciplinar 2 (2025)
 
-* Bernardo Melgaço Soares
-* Diogo Caribé Brunouro
-* Lucas Ferreira Ribeiro
-* Paulo Henrique Fonseca de Assis
-* Pedro Henrique Maia
-* Pedro Rodrigues Duarte
+O sistema foi desenvolvido no Trabalho Interdisciplinar 2 (linha de base LB-0, commit `b28edee`).
 
-## Professor
-
-* Aline Norberta de Brito
-* Eveline Alonso Veloso
-* Juliana Amaral Baroni de Carvalho
-
-## Instruções de utilização
+Integrantes: Bernardo Melgaço Soares, Diogo Caribé Brunouro, Lucas Ferreira Ribeiro,
+Paulo Henrique Fonseca de Assis, Pedro Henrique Maia e Pedro Rodrigues Duarte.
+Professoras: Aline Norberta de Brito, Eveline Alonso Veloso e Juliana Amaral Baroni de Carvalho.
 
 ## Gerência de Configuração e Evolução de Software (2026)
 
 Trabalho prático da disciplina de Gerência de Configuração e Evolução de Software
-(PUC Minas, Prof. Diego Augusto). Equipe: Paulo Henrique, Rafael Franco, João Gabriel,
-Mirelly Alvarenga, Matheus Gaston e Igor Reis.
+(PUC Minas, Prof. Diego Augusto). A partir deste trabalho o sistema é mantido conforme o
+Plano de Gerenciamento de Configuração.
+
+Equipe: Igor Reis, João Gabriel, Matheus Gaston, Mirelly Alvarenga, Paulo Henrique e Rafael Franco.
 
 | Artefato | Onde está |
 |---|---|
-| Plano de Gerenciamento de Configuração | [`docs/gcs/`](docs/gcs/) |
+| Plano de Gerenciamento de Configuração (PGC-ELITE-001) | [`docs/gcs/`](docs/gcs/) |
+| Slides da apresentação | [`docs/gcs/`](docs/gcs/) |
 | Pipeline de implantação (CI/CD) | [`.github/workflows/pipeline.yml`](.github/workflows/pipeline.yml) |
 | Imagem Docker e Compose | [`demo/Dockerfile`](demo/Dockerfile), [`demo/docker-compose.yml`](demo/docker-compose.yml) |
 | Script de implantação | [`demo/scripts/deploy.sh`](demo/scripts/deploy.sh) |
@@ -69,6 +63,17 @@ cd demo
 ./mvnw spring-boot:run                 # requer MySQL em localhost:3306 (ver variáveis em application.properties)
 ```
 
+Em produção, crie um arquivo `.env` ao lado do `docker-compose.yml` com `DB_PASSWORD` e
+`JWT_SECRET` (o `.env` está no `.gitignore` e nunca vai para o repositório).
+
+### Backup e restauração do banco
+
+```bash
+cd demo
+docker compose exec -T db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" banco_elite_construcoes' > backup.sql
+docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" banco_elite_construcoes' < backup.sql
+```
+
 ## Script de Banco de Dados (referência)
 
 > Com o Docker Compose as tabelas são criadas automaticamente pelo Hibernate.
@@ -86,7 +91,7 @@ CREATE TABLE cliente (
     nome_de_usuario VARCHAR(50) NOT NULL,
     data_de_nascimento DATE,
     email VARCHAR(100) NOT NULL,
-    senha VARCHAR(225) NOT NULL
+    senha VARCHAR(255) NOT NULL
 );
 
 
@@ -96,7 +101,7 @@ CREATE TABLE fornecedor (
     nome_fornecedor VARCHAR(100) NOT NULL,
     endereco VARCHAR(100) NOT NULL,
     email_corporativo VARCHAR(100) UNIQUE NOT NULL,
-    senha_fornecedor VARCHAR(225) NOT NULL
+    senha_fornecedor VARCHAR(255) NOT NULL
 );
 
 
@@ -128,9 +133,6 @@ CREATE TABLE obra (
     FOREIGN KEY (id_cliente) REFERENCES cliente(id)
 );
 
-SELECT * FROM obra;
-
-
 CREATE TABLE pagamento (
     id_pagamento INTEGER PRIMARY KEY AUTO_INCREMENT,
     numero_cartao VARCHAR(17),
@@ -156,10 +158,6 @@ CREATE TABLE gestao_de_obra (
 * 1.0.0 (dez/2026)
     * Projeto colocado sob Gerência de Configuração: pipeline CI/CD, testes automatizados,
       container Docker e correção do tamanho da coluna de senha. Detalhes em [CHANGELOG.md](CHANGELOG.md).
-* 0.1.1
-    * CHANGE: Atualização das documentações. Código permaneceu inalterado.
-* 0.1.0
-    * Implementação da funcionalidade X pertencente ao processo P.
-* 0.0.1
-    * Trabalhando na modelagem do processo de negócio.
-
+* 0.x (2025)
+    * Desenvolvimento no Trabalho Interdisciplinar 2: modelagem dos processos de negócio
+      e implementação do sistema (linha de base LB-0).

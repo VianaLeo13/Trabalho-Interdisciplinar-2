@@ -1,6 +1,6 @@
 name: Solicitação de Mudança (CR)
 description: Propor uma nova funcionalidade ou alteração em um item de configuração. Será avaliada pelo CCB.
-title: "[CR] "
+title: "CR-XXX: "
 labels: ["solicitacao-de-mudanca", "aguardando-ccb"]
 body:
   - type: markdown
