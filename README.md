@@ -18,7 +18,8 @@ Trabalho prático da disciplina de Gerência de Configuração e Evolução de S
 (PUC Minas, Prof. Diego Augusto). A partir deste trabalho o sistema é mantido conforme o
 Plano de Gerenciamento de Configuração.
 
-Equipe: Igor Reis, João Gabriel, Matheus Gaston, Mirelly Alvarenga, Paulo Henrique e Rafael Franco.
+Equipe: Igor Reis, João Gabriel, Leonardo Viana, Matheus Gaston, Mirelly Alvarenga, Paulo Henrique
+e Rafael Franco.
 
 Até a linha de base LB-1 (`v1.0.0-b2`), o projeto ficava em
 [Paulooassis/Trabalho-Interdisciplinar-2](https://github.com/Paulooassis/Trabalho-Interdisciplinar-2),
