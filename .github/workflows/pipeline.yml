@@ -1,0 +1,262 @@
+# =============================================================================
+# Pipeline de Implantação — Elite Construções
+# Trabalho Prático de Gerência de Configuração e Evolução de Software (PUC Minas)
+#
+# Disparado a cada commit na branch principal (main). Etapas:
+#   1. Commit .......... build (Maven) + testes de unidade + testes de integração
+#   2. Aceitação ....... sobe o sistema em container (app + MySQL) e roda os
+#                        testes de aceitação funcionais e não funcionais
+#   3. Lançamento ...... publica a imagem Docker no GitHub Container Registry,
+#                        cria o GitHub Release e verifica a imagem publicada
+#
+# Princípio "construa uma vez": o jar é gerado só na etapa 1; a imagem é gerada
+# só na etapa 2; a etapa 3 publica exatamente a imagem que passou na aceitação.
+# =============================================================================
+name: Pipeline de Implantação
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Um lançamento por vez na mesma branch; não cancela execuções em andamento
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  JAVA_VERSION: "21"
+  IMAGEM_LOCAL: elite-construcoes:candidata
+
+defaults:
+  run:
+    working-directory: demo
+
+jobs:
+  # ---------------------------------------------------------------------------
+  commit:
+    name: "1 · Etapa de Commit"
+    runs-on: ubuntu-latest
+    outputs:
+      versao: ${{ steps.versao.outputs.versao }}
+      build: ${{ steps.versao.outputs.build }}
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK ${{ env.JAVA_VERSION }} (Temurin) com cache do Maven
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: Identificar versão (pom.xml + número da execução)
+        id: versao
+        run: |
+          VERSAO=$(./mvnw -q -B help:evaluate -Dexpression=project.version -DforceStdout)
+          BUILD="${VERSAO}-b${{ github.run_number }}"
+          echo "versao=$VERSAO" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD"   >> "$GITHUB_OUTPUT"
+          echo "### Versão candidata: \`$BUILD\` (commit \`${GITHUB_SHA::7}\`)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Compilação (build)
+        run: ./mvnw -B compile
+
+      - name: Testes de unidade (Surefire + JaCoCo)
+        run: ./mvnw -B test
+
+      - name: Testes de integração (Failsafe + H2) e empacotamento do jar
+        run: ./mvnw -B verify -DskipUnitTests=true
+
+      - name: Resumo dos testes
+        if: always()
+        run: python3 scripts/resumo_testes.py "Unidade=target/surefire-reports" "Integração=target/failsafe-reports" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar relatórios de teste e cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-etapa-commit
+          path: |
+            demo/target/surefire-reports
+            demo/target/failsafe-reports
+            demo/target/site/jacoco
+          retention-days: 14
+
+      - name: Publicar o jar (artefato do build)
+        uses: actions/upload-artifact@v4
+        with:
+          name: jar
+          path: demo/target/elite-construcoes-*.jar
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  aceitacao:
+    name: "2 · Etapa de Teste de Aceitação"
+    needs: commit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: Baixar o jar gerado na etapa de commit
+        uses: actions/download-artifact@v4
+        with:
+          name: jar
+          path: demo/target
+
+      - name: Construir a imagem Docker candidata
+        run: |
+          docker build \
+            --build-arg VERSION=${{ needs.commit.outputs.build }} \
+            --build-arg REVISION=${{ github.sha }} \
+            -t "$IMAGEM_LOCAL" .
+          docker image ls "$IMAGEM_LOCAL"
+
+      - name: Implantar em ambiente de homologação (app + MySQL via Docker Compose)
+        run: APP_IMAGE="$IMAGEM_LOCAL" docker compose up -d --wait --wait-timeout 300
+
+      - name: Testes de aceitação (funcionais e não funcionais)
+        run: ./mvnw -B -Pacceptance verify -Dacceptance.baseUrl=http://localhost:8080
+
+      - name: Resumo dos testes de aceitação
+        if: always()
+        run: python3 scripts/resumo_testes.py "Aceitação=target/acceptance-reports" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Logs do ambiente de homologação
+        if: always()
+        run: APP_IMAGE="$IMAGEM_LOCAL" docker compose logs --no-color > homologacao.log 2>&1 || true
+
+      - name: Publicar relatórios de aceitação e logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-etapa-aceitacao
+          path: |
+            demo/target/acceptance-reports
+            demo/homologacao.log
+          retention-days: 14
+
+      - name: Guardar a imagem aprovada para o lançamento
+        run: docker save "$IMAGEM_LOCAL" | gzip > imagem-aprovada.tar.gz
+
+      - name: Publicar a imagem aprovada (artefato interno)
+        uses: actions/upload-artifact@v4
+        with:
+          name: imagem-aprovada
+          path: demo/imagem-aprovada.tar.gz
+          retention-days: 1
+
+      - name: Desmontar ambiente de homologação
+        if: always()
+        run: APP_IMAGE="$IMAGEM_LOCAL" docker compose down -v
+
+  # ---------------------------------------------------------------------------
+  lancamento:
+    name: "3 · Etapa de Lançamento"
+    needs: [commit, aceitacao]
+    # Só lança a partir da main (pull requests param na aceitação)
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: producao
+      url: ${{ steps.release.outputs.url }}
+    permissions:
+      contents: write   # criar tag e GitHub Release
+      packages: write   # publicar imagem no GHCR
+    env:
+      VERSAO: ${{ needs.commit.outputs.versao }}
+      BUILD: ${{ needs.commit.outputs.build }}
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Baixar a imagem aprovada na aceitação
+        uses: actions/download-artifact@v4
+        with:
+          name: imagem-aprovada
+          path: demo
+
+      - name: Baixar o jar
+        uses: actions/download-artifact@v4
+        with:
+          name: jar
+          path: demo/release
+
+      - name: Carregar a imagem
+        run: gunzip -c imagem-aprovada.tar.gz | docker load
+
+      - name: Login no GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Publicar a imagem (latest, versão, build e commit)
+        run: |
+          IMAGEM="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for TAG in latest "$VERSAO" "$BUILD" "sha-${GITHUB_SHA::7}"; do
+            docker tag "$IMAGEM_LOCAL" "$IMAGEM:$TAG"
+            docker push "$IMAGEM:$TAG"
+          done
+          echo "IMAGEM=$IMAGEM" >> "$GITHUB_ENV"
+
+      - name: Criar o GitHub Release v${{ env.BUILD }}
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notas.md <<EOF
+          ## Elite Construções ${BUILD}
+
+          **Imagem Docker:** \`${IMAGEM}:${BUILD}\` (também \`${IMAGEM}:latest\`)
+
+          ### Como implantar
+          \`\`\`bash
+          # baixe o docker-compose.yml deste release e execute:
+          APP_IMAGE=${IMAGEM}:${BUILD} docker compose up -d
+          # acesse http://localhost:8080
+          \`\`\`
+
+          Testado no pipeline: unidade, integração e aceitação (funcional e não funcional).
+          Commit: ${GITHUB_SHA}
+          EOF
+          cp docker-compose.yml scripts/deploy.sh release/
+          gh release create "v${BUILD}" release/* \
+            --target "$GITHUB_SHA" \
+            --title "Elite Construções ${BUILD}" \
+            --notes-file notas.md \
+            --generate-notes
+          echo "url=https://github.com/${GITHUB_REPOSITORY}/releases/tag/v${BUILD}" >> "$GITHUB_OUTPUT"
+
+      - name: Verificação pós-implantação (smoke test da imagem publicada)
+        run: |
+          docker image rm "$IMAGEM:$BUILD" "$IMAGEM_LOCAL" || true
+          APP_IMAGE="$IMAGEM:$BUILD" docker compose up -d --wait --wait-timeout 300
+          curl -fsS http://localhost:8080/actuator/health
+          echo
+          curl -fsS http://localhost:8080/actuator/info
+          echo
+          curl -fsS -o /dev/null -w "Front-end: HTTP %{http_code}\n" http://localhost:8080/pages/home.html
+          APP_IMAGE="$IMAGEM:$BUILD" docker compose down -v
+
+      - name: Resumo do lançamento
+        run: |
+          {
+            echo "## 🚀 Lançamento ${BUILD}"
+            echo "| Item | Valor |"
+            echo "|---|---|"
+            echo "| Imagem | \`${IMAGEM}:${BUILD}\` |"
+            echo "| Tags | latest, ${VERSAO}, ${BUILD}, sha-${GITHUB_SHA::7} |"
+            echo "| Release | ${{ steps.release.outputs.url }} |"
+          } >> "$GITHUB_STEP_SUMMARY"

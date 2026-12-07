@@ -1,0 +1,29 @@
+name: Relato de Defeito
+description: Informar um comportamento incorreto do sistema.
+title: "[BUG] "
+labels: ["defeito"]
+body:
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado x obtido
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão (veja /actuator/info ou a tag da imagem)
+      placeholder: "1.0.0-b12"
+  - type: dropdown
+    id: severidade
+    attributes:
+      label: Severidade
+      options: [Alta, Média, Baixa]
+    validations:
+      required: true

@@ -1,0 +1,3 @@
+# O contexto de build só precisa do jar gerado pela etapa de commit
+*
+!target/elite-construcoes-*.jar
