@@ -12,7 +12,7 @@
 set -euo pipefail
 
 VERSAO="${1:-latest}"
-IMAGEM_BASE="ghcr.io/paulooassis/trabalho-interdisciplinar-2"
+IMAGEM_BASE="ghcr.io/vianaleo13/trabalho-interdisciplinar-2"
 URL_HEALTH="${URL_HEALTH:-http://localhost:8080/actuator/health}"
 COMPOSE_FILE="${COMPOSE_FILE:-$(dirname "$0")/../docker-compose.yml}"
 

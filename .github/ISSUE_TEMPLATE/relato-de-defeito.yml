@@ -1,6 +1,6 @@
 name: Relato de Defeito
 description: Informar um comportamento incorreto do sistema.
-title: "[BUG] "
+title: "D-XXX: "
 labels: ["defeito"]
 body:
   - type: textarea

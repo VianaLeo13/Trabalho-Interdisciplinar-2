@@ -2,7 +2,7 @@
 # Elite Construções: aplicação + banco MySQL
 #
 #   docker compose up -d          # sobe a última versão publicada (GHCR)
-#   APP_IMAGE=ghcr.io/paulooassis/trabalho-interdisciplinar-2:1.0.0 docker compose up -d
+#   APP_IMAGE=ghcr.io/vianaleo13/trabalho-interdisciplinar-2:1.0.0 docker compose up -d
 #
 # Acesse http://localhost:8080 (o front-end chama a API em localhost:8080,
 # por isso a porta publicada deve ser 8080).
@@ -25,7 +25,7 @@ services:
     restart: unless-stopped
 
   app:
-    image: ${APP_IMAGE:-ghcr.io/paulooassis/trabalho-interdisciplinar-2:latest}
+    image: ${APP_IMAGE:-ghcr.io/vianaleo13/trabalho-interdisciplinar-2:latest}
     depends_on:
       db:
         condition: service_healthy
