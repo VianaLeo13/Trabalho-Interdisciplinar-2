@@ -18,7 +18,7 @@ LABEL org.opencontainers.image.title="Elite Construções" \
       org.opencontainers.image.description="Sistema de gestão de obras (clientes e construtoras)" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}" \
-      org.opencontainers.image.source="https://github.com/Paulooassis/Trabalho-Interdisciplinar-2" \
+      org.opencontainers.image.source="https://github.com/VianaLeo13/Trabalho-Interdisciplinar-2" \
       org.opencontainers.image.vendor="PUC Minas"
 
 # Executa como usuário sem privilégios

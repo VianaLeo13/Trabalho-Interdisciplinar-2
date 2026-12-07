@@ -1,6 +1,6 @@
 # Elite Construções
 
-[![Pipeline de Implantação](https://github.com/Paulooassis/Trabalho-Interdisciplinar-2/actions/workflows/pipeline.yml/badge.svg?branch=main)](https://github.com/Paulooassis/Trabalho-Interdisciplinar-2/actions/workflows/pipeline.yml)
+[![Pipeline de Implantação](https://github.com/VianaLeo13/Trabalho-Interdisciplinar-2/actions/workflows/pipeline.yml/badge.svg?branch=main)](https://github.com/VianaLeo13/Trabalho-Interdisciplinar-2/actions/workflows/pipeline.yml)
 
 Nós da Elite Construções temos como objetivo facilitar os processos envolvidos na gestão de uma obra, com o foco de otimizar serviços e facilitar a comunicação entre construtora e cliente.
 
@@ -19,6 +19,11 @@ Trabalho prático da disciplina de Gerência de Configuração e Evolução de S
 Plano de Gerenciamento de Configuração.
 
 Equipe: Igor Reis, João Gabriel, Matheus Gaston, Mirelly Alvarenga, Paulo Henrique e Rafael Franco.
+
+Até a linha de base LB-1 (`v1.0.0-b2`), o projeto ficava em
+[Paulooassis/Trabalho-Interdisciplinar-2](https://github.com/Paulooassis/Trabalho-Interdisciplinar-2),
+onde estão o release e a imagem Docker da LB-1. Pela CR-008 ele foi migrado para este
+repositório, com o histórico completo.
 
 | Artefato | Onde está |
 |---|---|
@@ -39,7 +44,7 @@ Cada commit na `main` executa, no GitHub Actions:
 2. **Etapa de Teste de Aceitação**: constrói a imagem Docker com o jar, sobe app + MySQL
    com Docker Compose e executa os testes de aceitação funcionais e não funcionais.
 3. **Etapa de Lançamento**: publica a imagem aprovada no GitHub Container Registry
-   (`ghcr.io/paulooassis/trabalho-interdisciplinar-2`), cria o GitHub Release e faz o
+   (`ghcr.io/vianaleo13/trabalho-interdisciplinar-2`), cria o GitHub Release e faz o
    smoke test da imagem publicada.
 
 ### Como executar

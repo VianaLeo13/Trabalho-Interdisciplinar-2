@@ -11,6 +11,10 @@ versão (Plano de GC, seção 3.2.1).
 ## [Não lançado]
 
 ### Alterado
+- CR-008 (#10): repositório migrado de `Paulooassis/Trabalho-Interdisciplinar-2` para
+  `VianaLeo13/Trabalho-Interdisciplinar-2`, com o histórico completo; `pom.xml`, `Dockerfile`,
+  `docker-compose.yml`, `deploy.sh` e `README.md` apontam para o novo endereço e para a
+  imagem `ghcr.io/vianaleo13/trabalho-interdisciplinar-2`.
 - CR-007 (#9): as páginas `dadosCliente`, `dadosFornecedor`, `viewService` e `visualizar`
   passaram do Bootstrap 5.3.0-alpha1 para o 5.3.3, com verificação de integridade (SRI),
   como as demais páginas.
@@ -53,5 +57,5 @@ Primeira linha de base sob Gerência de Configuração (LB-1, release `v1.0.0-b2
 ### Removido
 - Dependência não utilizada do driver SQL Server.
 
-[Não lançado]: https://github.com/Paulooassis/Trabalho-Interdisciplinar-2/compare/v1.0.0-b2...main
+[Não lançado]: https://github.com/VianaLeo13/Trabalho-Interdisciplinar-2/compare/cc2c676...main
 [1.0.0]: https://github.com/Paulooassis/Trabalho-Interdisciplinar-2/releases/tag/v1.0.0-b2
