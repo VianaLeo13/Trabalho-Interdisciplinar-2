@@ -11,6 +11,8 @@ versão (Plano de GC, seção 3.2.1).
 ## [Não lançado]
 
 ### Alterado
+- CR-010 (#14): papel de Administrador do Repositório e Auditor de Processo (Leonardo Viana)
+  no Plano de GC (versão 1.3, seções 2.1 e 3.3.2) e nos slides.
 - CR-009 (#12): Leonardo Viana incluído na equipe no Plano de GC (versão 1.2), nos slides
   e no README.
 - CR-008 (#10): repositório migrado de `Paulooassis/Trabalho-Interdisciplinar-2` para
