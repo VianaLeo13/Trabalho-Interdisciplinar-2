@@ -11,6 +11,8 @@ versão (Plano de GC, seção 3.2.1).
 ## [Não lançado]
 
 ### Alterado
+- CR-009 (#12): Leonardo Viana incluído na equipe no Plano de GC (versão 1.2), nos slides
+  e no README.
 - CR-008 (#10): repositório migrado de `Paulooassis/Trabalho-Interdisciplinar-2` para
   `VianaLeo13/Trabalho-Interdisciplinar-2`, com o histórico completo; `pom.xml`, `Dockerfile`,
   `docker-compose.yml`, `deploy.sh` e `README.md` apontam para o novo endereço e para a
